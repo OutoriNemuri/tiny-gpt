@@ -1,0 +1,18 @@
+{
+  "classics": {
+    "docs": 5,
+    "chars": 1156829
+  },
+  "gutenberg": {
+    "docs": 5,
+    "chars": 3677541
+  },
+  "arxiv": {
+    "docs": 2000,
+    "chars": 3101099
+  },
+  "total": {
+    "docs": 2010,
+    "chars": 7953550
+  }
+}

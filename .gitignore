@@ -1,0 +1,10 @@
+data/cm/
+data/en_*.txt
+data/arxiv.xml
+data/*.npy
+out/*.jsonl
+checkpoints/*.npz
+checkpoints/*.npz.json
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

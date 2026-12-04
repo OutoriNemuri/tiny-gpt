@@ -1,0 +1,9 @@
+{
+  "vocab_size": 8192,
+  "specials": [
+    "<|doc|>",
+    "<|pad|>",
+    "<|unk|>"
+  ],
+  "doc_id": 0
+}

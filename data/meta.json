@@ -1,0 +1,8 @@
+{
+  "vocab_size": 8192,
+  "doc_id": 0,
+  "train_tokens": 5024405,
+  "val_tokens": 15346,
+  "train_chars": 7875074,
+  "chars_per_token": 1.567
+}

@@ -1,0 +1,109 @@
+name: train
+
+# 只手动触发：Actions 页面点 "Run workflow"，push 不会自动跑（省配额）
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "训练步数"
+        default: "3000"
+      d_model:
+        description: "hidden dim"
+        default: "192"
+      n_layer:
+        description: "层数"
+        default: "6"
+      n_head:
+        description: "注意力头数"
+        default: "6"
+      ctx:
+        description: "上下文长度"
+        default: "128"
+      batch:
+        description: "batch size"
+        default: "12"
+      lr:
+        description: "学习率"
+        default: "0.0008"
+      resume_artifact:
+        description: "可选：从同名 artifact 续训（填写 artifact 名，如 tiny-gpt-12）"
+        default: ""
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Encode corpus
+        run: python src/encode_corpus.py
+
+      - name: Restore checkpoint (optional)
+        if: inputs.resume_artifact != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ${{ inputs.resume_artifact }}
+          path: _prev
+
+      - name: Train
+        env:
+          OPENBLAS_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+        run: |
+          RESUME=""
+          if [ -f _prev/checkpoints/last.npz ]; then
+            RESUME="--resume _prev/checkpoints/last.npz"
+          fi
+          echo "resume: ${RESUME:-none}"
+          python src/train.py \
+            --steps ${{ inputs.steps }} \
+            --d-model ${{ inputs.d_model }} \
+            --n-layer ${{ inputs.n_layer }} \
+            --n-head ${{ inputs.n_head }} \
+            --ctx ${{ inputs.ctx }} \
+            --batch ${{ inputs.batch }} \
+            --lr ${{ inputs.lr }} \
+            --tag "run-${{ github.run_number }}" $RESUME
+
+      - name: Sample
+        run: |
+          mkdir -p out
+          for p in "学而时习之" "The quick brown fox" "Abstract: We propose"; do
+            echo "### prompt: $p" >> out/samples.txt
+            python src/sample.py "$p" --tokens 200 --temp 0.9 --top-k 50 --ckpt checkpoints/best.npz >> out/samples.txt 2>&1 || true
+          done
+          cat out/samples.txt
+
+      - name: Summarize
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          rows = [json.loads(l) for l in open('out/train.log.jsonl') if l.strip()]
+          evals = [r for r in rows if 'val_loss' in r]
+          print(f"steps={rows[-1]['step']} last_train_loss={rows[-1]['loss']}")
+          for r in evals[::max(1, len(evals)//10)]:
+              print(f"  step {r['step']:5d}  val_loss {r['val_loss']:.4f}  ppl {r['ppl']}")
+          PY
+
+      - name: Upload checkpoint + logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiny-gpt-${{ github.run_number }}
+          path: |
+            checkpoints/best.npz
+            checkpoints/best.npz.json
+            checkpoints/last.npz
+            checkpoints/last.npz.json
+            out/train.log.jsonl
+            out/samples.txt
+          retention-days: 5
