@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tiny-gpt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>tiny-gpt</h1>
+    <span class="ver">0.1.1</span>
+  </div>
+  <p class="sub">4.3M 参数 · 8192 BPE · 纯前端推理</p>
+</header>
+
+<main>
+  <section class="stage" aria-live="polite">
+    <div id="out" class="out"><span class="placeholder">在下面写几个字，或者点一个提示语。</span></div>
+    <div class="stats" id="stats">
+      <span id="stat-tok">0 tok</span>
+      <span id="stat-speed">—</span>
+      <span id="stat-time">—</span>
+    </div>
+  </section>
+
+  <section class="composer">
+    <textarea id="prompt" rows="2" placeholder="学而时习之">学而时习之</textarea>
+    <div class="chips" id="chips">
+      <button data-p="学而时习之">古文</button>
+      <button data-p="孟子见梁惠王。王曰：">对话</button>
+      <button data-p="Abstract: We propose">论文</button>
+      <button data-p="The quick brown fox">英文</button>
+    </div>
+    <div class="actions">
+      <button id="run" class="primary">生成</button>
+      <button id="stop" class="ghost" disabled>停止</button>
+      <button id="clear" class="ghost">清空</button>
+    </div>
+  </section>
+
+  <section class="params">
+    <h2>采样参数</h2>
+    <div class="grid">
+      <label>
+        <span>temperature <b id="v-temp">0.90</b></span>
+        <input id="temp" type="range" min="0.1" max="1.8" step="0.05" value="0.9">
+      </label>
+      <label>
+        <span>top-k <b id="v-topk">40</b></span>
+        <input id="topk" type="range" min="0" max="200" step="1" value="40">
+      </label>
+      <label>
+        <span>top-p <b id="v-topp">0.95</b></span>
+        <input id="topp" type="range" min="0.1" max="1" step="0.01" value="0.95">
+      </label>
+      <label>
+        <span>max tokens <b id="v-max">160</b></span>
+        <input id="max" type="range" min="16" max="400" step="8" value="160">
+      </label>
+      <label>
+        <span>repetition penalty <b id="v-rep">1.10</b></span>
+        <input id="rep" type="range" min="1" max="1.6" step="0.01" value="1.1">
+      </label>
+    </div>
+  </section>
+</main>
+
+<div id="boot" class="boot">
+  <div class="bar"><i id="bar"></i></div>
+  <p id="boot-text">加载模型…</p>
+</div>
+
+<script src="tokenizer.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
