@@ -61,3 +61,18 @@ Actions → train → Run workflow，可以填步数、d_model、层数、批大
 - 这是 CPU 上能跑通的最小完整链路，不是有实用价值的对话模型：参数量在 2M–5M 量级，只学了 1 个 epoch。
 - 数值梯度校验（`src/gradcheck.py`）是改模型后的第一道防线：任何一个矩阵转置写错都会在这里暴露。
 - 在 iSH 这类环境下务必 `OPENBLAS_NUM_THREADS=1`：小矩阵乘法开多线程会慢 100 倍。
+
+## 网页版（纯前端推理）
+
+**https://outorinemuri.github.io/tiny-gpt/**
+
+模型被量化成 int8（4.3 MB）后直接跑在浏览器里，没有后端：
+`web/tokenizer.js` 复刻 HF 的 ByteLevel BPE（与 Python 逐 id 一致），
+`web/model.js` 是带 KV cache 的 JS 前向（logits top-10 与 numpy 完全一致）。
+
+可调参数：temperature、top-k、top-p、max tokens、repetition penalty。
+实测 iPhone Safari 上 47–56 tok/s，比 iSH 里的 numpy 快约 40 倍。
+
+上下文只有 128 token，超过后会自动滑动窗口（保留尾部 3/4 重建 KV cache）。
+
+导出：`python3 tools/export_web.py`（从 `out/run/*/checkpoints/best.npz` 生成 `web/` 下的产物）。
