@@ -103,8 +103,13 @@ def main():
         t0 = time.time()
 
         if step % args.ckpt_every == 0 or step == args.steps:
+            if "val_loss" not in rec:          # 最后一步没赶上评估窗口，补一次
+                _, vloss, _ = model.forward(vx, vy)
+                rec["val_loss"] = round(vloss, 4)
+                rec["ppl"] = round(math.exp(min(vloss, 20)), 2)
+                log.write(json.dumps(rec) + "\n")
             model.save(ckdir / "last.npz")
-            if rec.get("val_loss", 99) < best:
+            if rec["val_loss"] < best:
                 best = rec["val_loss"]
                 model.save(ckdir / "best.npz")
 
